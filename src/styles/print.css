@@ -1,0 +1,190 @@
+/* frontend/src/styles/print.css */
+/* 统一管理 A4 纵向双页/多页打印样式，替代原 Page1Record / Page2Record 中的内联 <style> */
+
+/* 空姓名字段的斜杠只在打印时显示，屏幕录入仍显示占位提示 */
+.print-empty-slash {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 屏幕端 #root 的 1px 灰色边线会在打印时出现在表单外侧，打印时去掉 */
+  #root {
+    border: 0 !important;
+  }
+
+  /* 隐藏工具栏、侧边录入抽屉、提示条、原地浮层输入框等非打印元素 */
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    display: block !important;
+  }
+
+  /* 每张表单固定为一张 A4 的可打印高度，绝不拆页 */
+  .record-sheet {
+    box-shadow: none !important;
+    /* 外框用绝对定位伪元素画在内容区内侧，避免 outline 被固定高度截断造成缺边/双线 */
+    border: none !important;
+    position: relative !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 287mm !important;
+    min-height: 287mm !important;
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    overflow: visible !important;
+    box-sizing: border-box;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-before: auto !important;
+    break-after: auto !important;
+    page-break-before: auto !important;
+    page-break-after: auto !important;
+  }
+
+  /* 外框画在实际内容上：左右竖线止于内容底边，底边沿用内容区自身横线 */
+  .print-frame {
+    position: relative !important;
+  }
+
+  .print-frame::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border: 1.5px solid #0f172a;
+    border-bottom: 0 !important;
+    pointer-events: none;
+  }
+
+  /* 打印时彻底隐藏滚动条，避免外框左右各多一条竖线、下方多一条横线 */
+  .record-sheet,
+  .record-sheet *,
+  .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  ::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* 多张表单之间仍逐页分开，但不产生额外空白页 */
+  .record-sheet:not(:last-of-type) {
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+
+  /* 清掉页面容器之间的纵向留白，避免累计高度溢出到下一页 */
+  .space-y-6 > * + * {
+    margin-top: 0 !important;
+  }
+
+  /* 打印时去除记录单内部容器左右两侧的竖线（保留横线） */
+  .print-flat-sides {
+    border-left: 0 !important;
+    border-right: 0 !important;
+  }
+
+  /* 打印时去掉输入框聚焦高亮边框与多余阴影 */
+  .record-sheet input,
+  .record-sheet textarea,
+  .record-sheet select {
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  /* ASA 分级下拉：打印时隐藏原生箭头，只显示选中值，保持纸面下划线样式 */
+  .record-sheet select[data-asa-select='true'] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    text-align: center !important;
+  }
+
+  /* 手术体位下拉：打印时隐藏原生箭头，只显示选中值 */
+  .record-sheet select[data-surgical-position='true'] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+  }
+
+  /* 打印时收紧人员栏：A4 可打印宽度小于屏幕宽度，保持与浏览器预览相同的右侧留白 */
+  .print-staff-block {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+
+  /* 患者基本信息行：打印时禁止日期折到下一行，收紧字段间距 */
+  .print-patient-row {
+    flex-wrap: nowrap !important;
+    gap: 2px !important;
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+  }
+
+  /* 麻醉前用药剂量框为空时，打印不显示「剂量」占位提示 */
+  .record-sheet input[data-premed-dose='true']::placeholder {
+    color: transparent !important;
+  }
+
+  /* 年龄需容纳「2岁3月 / 28天」，打印时保留比 screen 稍窄但仍足够的宽度 */
+  .record-sheet input[data-age-input='true'] {
+    width: 56px !important;
+  }
+
+  .print-staff-row {
+    gap: 4px !important;
+  }
+
+  .print-staff-group {
+    gap: 2px !important;
+  }
+
+  .record-sheet input[data-staff-input='true'] {
+    width: 40px !important;
+    margin-left: 2px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 5mm;
+  }
+}
+
+@media print {
+  .record-sheet input[data-staff-input='true']::placeholder {
+    color: transparent !important;
+  }
+
+  .print-empty-slash {
+    display: flex !important;
+    position: absolute;
+    left: 2px;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    color: #0f172a;
+    pointer-events: none;
+  }
+}
