@@ -7,7 +7,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# 建议从 st.secrets 或环境变量读取，不要硬编码在仓库里
+# 在 Streamlit Cloud Secrets 中配置 FRONTEND_BASE_URL = "https://你的前端域名"
 FRONTEND_BASE_URL = st.secrets.get("FRONTEND_BASE_URL", "https://your-demo-frontend.example.com")
 
 with st.sidebar:
@@ -32,4 +32,4 @@ query = urlencode({
 embed_url = f"{FRONTEND_BASE_URL.rstrip('/')}/?{query}"
 
 st.markdown("#### 麻醉记录单交互视图")
-st.iframe(src=embed_url, height=frame_height)
+st.iframe(embed_url, height=frame_height)
