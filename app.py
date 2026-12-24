@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import streamlit as st
 
 st.set_page_config(
@@ -9,6 +10,45 @@ st.set_page_config(
 
 dist_dir = Path(__file__).resolve().parent / "dist"
 index_file = dist_dir / "index.html"
+
+
+def build_inline_html(dist_path: Path, html_path: Path) -> str:
+    html = html_path.read_text(encoding="utf-8")
+
+    # 内联本地 CSS
+    def replace_css(match):
+        rel_path = match.group(1).lstrip("./").lstrip("/")
+        target = dist_path / rel_path
+        if target.exists():
+            return f"<style>{target.read_text(encoding='utf-8')}</style>"
+        return match.group(0)
+
+    html = re.sub(
+        r'<link[^>]+rel=["\']stylesheet["\'][^>]+href=["\']([^"\']+)["\'][^>]*/?>',
+        replace_css,
+        html,
+        flags=re.IGNORECASE,
+    )
+
+    # 内联本地 JS
+    def replace_js(match):
+        full_tag = match.group(0)
+        rel_path = match.group(1).lstrip("./").lstrip("/")
+        target = dist_path / rel_path
+        if target.exists():
+            js_text = target.read_text(encoding="utf-8")
+            script_type = ' type="module"' if "module" in full_tag else ""
+            return f"<script{script_type}>{js_text}</script>"
+        return full_tag
+
+    html = re.sub(
+        r'<script[^>]+src=["\']([^"\']+)["\'][^>]*>\s*</script>',
+        replace_js,
+        html,
+        flags=re.IGNORECASE,
+    )
+    return html
+
 
 with st.sidebar:
     st.markdown("### 麻醉记录单展示壳")
@@ -27,6 +67,7 @@ with st.sidebar:
 st.markdown("#### 麻醉记录单交互视图")
 
 if index_file.exists():
-    st.iframe(index_file, height=frame_height)
+    rendered_html = build_inline_html(dist_dir, index_file)
+    st.iframe(rendered_html, height=frame_height)
 else:
     st.error(f"未找到 {index_file}，请确认仓库 dist 目录下包含 index.html。")
