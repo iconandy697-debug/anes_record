@@ -1,4 +1,4 @@
-from urllib.parse import urlencode
+from pathlib import Path
 import streamlit as st
 
 st.set_page_config(
@@ -7,8 +7,8 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# 在 Streamlit Cloud Secrets 中配置 FRONTEND_BASE_URL = "https://你的前端域名"
-FRONTEND_BASE_URL = st.secrets.get("FRONTEND_BASE_URL", "https://your-demo-frontend.example.com")
+dist_dir = Path(__file__).resolve().parent / "dist"
+index_file = dist_dir / "index.html"
 
 with st.sidebar:
     st.markdown("### 麻醉记录单展示壳")
@@ -24,12 +24,9 @@ with st.sidebar:
     if st.button("清除本地缓存提示", width="stretch"):
         st.info("请在记录单工具栏执行清空/重置，或清理当前域名下的 localStorage（anesthesia_record_full_v1）。")
 
-query = urlencode({
-    "recordId": record_id.strip() or "DEMO-001",
-    "embed": "streamlit",
-    "readonly": "1" if mode == "readonly" else "0",
-})
-embed_url = f"{FRONTEND_BASE_URL.rstrip('/')}/?{query}"
-
 st.markdown("#### 麻醉记录单交互视图")
-st.iframe(embed_url, height=frame_height)
+
+if index_file.exists():
+    st.iframe(index_file, height=frame_height)
+else:
+    st.error(f"未找到 {index_file}，请确认仓库 dist 目录下包含 index.html。")
