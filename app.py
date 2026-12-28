@@ -68,10 +68,6 @@ st.markdown("#### 麻醉记录单交互视图")
 
 if index_file.exists():
     rendered_html = build_inline_html(dist_dir, index_file)
-    st.components.v1.html(
-        rendered_html,
-        height=frame_height,
-        scrolling=True
-    )
+    st.html(rendered_html)
 else:
     st.error(f"未找到 {index_file}，请确认仓库 dist 目录下包含 index.html。")
