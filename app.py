@@ -79,11 +79,8 @@ if index_file.exists():
     st.caption(f"剩余外部 script 引用：{script_srcs}")
     st.caption(f"内联 script 数量：{rendered_html.count('<script')}")
     st.caption(f"内联 style 数量：{rendered_html.count('<style')}")
-st.code(rendered_html[:500], language="html")
+    st.iframe(rendered_html, height=frame_height)
 
-if 'id="root"' in rendered_html:
-    st.success("HTML 中存在 #root")
-else:
-    st.error("HTML 中不存在 #root")
-
-st.iframe(rendered_html, height=frame_height)
+    st.write("检查结果：")
+    st.write("HTML 中包含 createRoot：", "createRoot" in rendered_html)
+    st.write("HTML 中包含 render：", "render(" in rendered_html)
