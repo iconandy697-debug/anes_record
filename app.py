@@ -64,13 +64,14 @@ with st.sidebar:
     if st.button("清除本地缓存提示", width="stretch"):
         st.info("请在记录单工具栏执行清空/重置，或清理当前域名下的 localStorage（anesthesia_record_full_v1）。")
 
-st.markdown("#### 麻醉记录单交互视图")
-
 if index_file.exists():
     rendered_html = build_inline_html(dist_dir, index_file)
-    st.iframe(
-        rendered_html,
-        height=frame_height
-    )
+
+    st.caption(f"HTML 长度：{len(rendered_html)}")
+    st.caption(f"包含 module script：{'type=\"module\"' in rendered_html}")
+    st.caption(f"包含最新 JS：{'index-CNslNlWV.js' in rendered_html}")
+    st.caption(f"包含旧 JS 引用：{'index-' in rendered_html and 'src=' in rendered_html}")
+
+    st.iframe(rendered_html, height=frame_height)
 else:
     st.error(f"未找到 {index_file}，请确认仓库 dist 目录下包含 index.html。")
