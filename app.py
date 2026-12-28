@@ -80,6 +80,5 @@ if index_file.exists():
     st.caption(f"内联 script 数量：{rendered_html.count('<script')}")
     st.caption(f"内联 style 数量：{rendered_html.count('<style')}")
 
+    st.code(rendered_html[:500], language="html")
     st.iframe(rendered_html, height=frame_height)
-else:
-    st.error(f"未找到 {index_file}，请确认仓库 dist 目录下包含 index.html。")
