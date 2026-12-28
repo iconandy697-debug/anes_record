@@ -67,10 +67,18 @@ with st.sidebar:
 if index_file.exists():
     rendered_html = build_inline_html(dist_dir, index_file)
 
+    script_srcs = re.findall(
+        r'<script[^>]+src=["\']([^"\']+)["\']',
+        rendered_html,
+        flags=re.IGNORECASE,
+    )
+
     st.caption(f"HTML 长度：{len(rendered_html)}")
     st.caption(f"包含 module script：{'type=\"module\"' in rendered_html}")
-    st.caption(f"包含最新 JS：{'index-CNslNlWV.js' in rendered_html}")
-    st.caption(f"包含旧 JS 引用：{'index-' in rendered_html and 'src=' in rendered_html}")
+    st.caption(f"包含 CNslNlWV：{'CNslNlWV' in rendered_html}")
+    st.caption(f"剩余外部 script 引用：{script_srcs}")
+    st.caption(f"内联 script 数量：{rendered_html.count('<script')}")
+    st.caption(f"内联 style 数量：{rendered_html.count('<style')}")
 
     st.iframe(rendered_html, height=frame_height)
 else:
