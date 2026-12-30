@@ -65,7 +65,6 @@ with st.sidebar:
         value=980,
         step=40,
     )
-
     st.caption("公网演示默认使用脱敏示例数据；浏览器内打印请使用记录单自带打印按钮。")
     if st.button("清除本地缓存提示", width="stretch"):
         st.info("请在记录单工具栏执行清空/重置，或清理当前域名下的 localStorage（anesthesia_record_full_v1）。")
@@ -73,26 +72,6 @@ with st.sidebar:
 
 if index_file.exists():
     rendered_html = build_inline_html(dist_dir, index_file)
-
-    script_srcs = re.findall(
-        r'<script[^>]+src=["\']([^"\']+)["\']',
-        rendered_html,
-        flags=re.IGNORECASE,
-    )
-
-    st.caption(f"HTML 长度：{len(rendered_html)}")
-    st.caption(f"包含 module script：{'type=\"module\"' in rendered_html}")
-    st.caption(f"包含 CNslNlWV：{'CNslNlWV' in rendered_html}")
-    st.caption(f"剩余外部 script 引用：{script_srcs}")
-    st.caption(f"内联 script 数量：{rendered_html.count('<script')}")
-    st.caption(f"内联 style 数量：{rendered_html.count('<style')}")
-
-    st.code(rendered_html[:500], language="html")
-
-    # 生成可在本地直接打开的调试文件
-    debug_file = Path(__file__).resolve().parent / "debug-inline.html"
-    debug_file.write_text(rendered_html, encoding="utf-8")
-
     st.iframe(rendered_html, height=frame_height)
 else:
     st.error(f"未找到文件：{index_file}")
